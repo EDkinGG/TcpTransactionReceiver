@@ -1,0 +1,89 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.5.6'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.rashed'
+version = '0.0.1-SNAPSHOT'
+description = 'tcp transaction receiver'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+configurations {
+	compileOnly {
+		extendsFrom annotationProcessor
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	// Spring Boot Starters
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.boot:spring-boot-starter-actuator' // For health checks
+
+	// Spring Integration for TCP
+	implementation 'org.springframework.integration:spring-integration-ip'
+	implementation 'org.springframework.integration:spring-integration-core'
+
+	// Logging (SLF4J is included with Spring Boot)
+	implementation 'org.springframework.boot:spring-boot-starter-logging'
+
+	// Optional: ISO 8583 Message Processing (uncomment if needed)
+	// implementation 'org.jpos:jpos:2.1.9'
+	// implementation 'com.github.imohsenb:ISO8583-Message-Client-java:2.0.1'
+
+	// Optional: JSON processing (already included with spring-boot-starter-web)
+	// implementation 'com.fasterxml.jackson.core:jackson-databind'
+
+	// Lombok
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+
+	// Validation (optional, for request validation)
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+	// Development Tools
+	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+	// Testing
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'org.springframework.integration:spring-integration-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+	// Lombok for tests
+	testCompileOnly 'org.projectlombok:lombok'
+	testAnnotationProcessor 'org.projectlombok:lombok'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+
+// Create executable JAR
+tasks.named('bootJar') {
+	archiveFileName = 'visa-tcp-receiver.jar'
+	mainClass = 'com.rashed.VisaTcpReceiverApplication' // Update with your actual main class
+}
+
+// Skip plain JAR creation (only need boot JAR)
+jar {
+	enabled = false
+}
+
+// Ensure proper encoding
+tasks.withType(JavaCompile) {
+	options.encoding = 'UTF-8'
+}
+
+// Build info for actuator
+springBoot {
+	buildInfo()
+}
